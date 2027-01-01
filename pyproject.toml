@@ -1,0 +1,102 @@
+# ============================================================
+# pyproject.toml
+# ============================================================
+# Updated 2026-12-06 to follow Python packaging best practices.
+# See: https://packaging.python.org/en/latest/guides/writing-pyproject-toml/
+# Validate:
+# uvx --with packaging validate-pyproject pyproject.toml
+#
+# REQ: All Python src/ projects SHOULD include pyproject.toml.
+# WHAT: Defines project identity, dependencies, and build configuration.
+# WHY: Keeps Python project metadata and package requirements together.
+# CUSTOM: Update project identity, dependencies, and package paths.
+
+# ============================================================
+# === BUILD SYSTEM ===
+# ============================================================
+# REQ: A build system MUST be declared for package discovery and publishing.
+# REQ: All importable code MUST live under src/.
+# WHY src/ layout: Prevents accidental imports from the repo root and ensures
+# consistent behavior across IDEs, tests, CI, and PyPI.
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+# ============================================================
+# === PROJECT ===
+# ============================================================
+
+[project]
+
+# === 1. PROJECT IDENTITY ===
+
+name = "streaming-07-applied" # CUSTOM: Python project name, usually matching the repository.
+readme = "README.md"
+version = "0.3.0"
+
+# === 2. PROJECT ATTRIBUTION ===
+
+requires-python = ">=3.15"
+license = "MIT-0"
+license-files = ["LICENSE"]
+
+# === 3. PROJECT RUNTIME ===
+# REQ: Keep runtime dependencies minimal.
+# CUSTOM: Add any external dependencies the project code requires.
+#         then run `uv sync` to update the environment.
+
+dependencies = [
+    # REQ.DEPS: External packages used by the project code.
+    "confluent-kafka",   # WHY: Kafka client library for Python.
+    "datafun-streaming", # WHY: Shared streaming code and types.
+    "privacy-logger",   # WHY: Custom utility library for privacy-aware logging.
+    "duckdb",            # WHY: In-process database for storing and querying results.
+    "matplotlib",        # WHY: Foundational plotting library for data visualization.
+    "python-dotenv",     # WHY: Load settings from a local .env file.
+]
+
+# === 4. DEPENDENCY GROUPS ===
+
+# These packages support developing, testing, and documenting the project.
+# They are not required to execute the project code.
+
+[dependency-groups]
+
+dev = [
+    # REQ: Standard tools for Python development and validation.
+    "pytest",     # WHY: Run automated tests.
+    "pytest-cov", # WHY: Measure and report test coverage.
+    "ruff",       # WHY: Lint and format Python code.
+    "ty",         # WHY: Check Python types using static analysis.
+]
+
+docs = [
+    # REQ: Standard tools for generating project documentation.
+    "mkdocstrings[python]", # WHY: Generate API documentation from Python docstrings.
+    "zensical",             # WHY: Build the project documentation website.
+]
+
+# ============================================================
+# === TOOL CONFIGURATION ===
+# ============================================================
+
+# === 1. Tool: Hatch ===
+#
+# WHAT: Defines how the project's Python package is built and installed.
+# WHY: Hatchling enables uv to install the local src/ package so
+#      Python modules and tests can import project code consistently.
+# REQ: All importable project code MUST live under src/.
+# CUSTOM: Match the package directory under src/ exactly.
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/streaming"] # CUSTOM: Must match the package directory under src/.
+
+# === 2. UV (PYTHON ENVIRONMENT AND DEPENDENCY MANAGEMENT) ===
+
+[tool.uv]
+# WHY: Install all dependency groups with the canonical uv sync.
+default-groups = "all"
+
+# WHY: Allow time for newly published dependency releases to be evaluated.
+exclude-newer = "7 days"
